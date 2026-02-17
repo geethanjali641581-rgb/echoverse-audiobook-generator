@@ -1,0 +1,125 @@
+{% extends 'audiobook/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Convert Text - EchoVerse{% endblock %}
+
+{% block extra_css %}
+<style>
+    .input-section {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .input-section.active {
+        border-color: #0d6efd;
+        background-color: #0a0b0c;
+    }
+
+    .input-section.disabled {
+        opacity: 0.5;
+        background-color: #818385;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const textInput = document.querySelector('textarea');
+        const fileInput = document.querySelector('input[type="file"]');
+        const textSection = document.getElementById('text-section');
+        const fileSection = document.getElementById('file-section');
+        const statusText = document.getElementById('input-status').querySelector('small');
+
+        function updateStates() {
+            if (textInput.value.trim().length > 0) {
+                fileInput.disabled = true;
+                fileSection.classList.add('disabled');
+                textSection.classList.add('active');
+                statusText.innerHTML = "<strong>Text Input Active.</strong> File upload disabled.";
+            } else if (fileInput.files.length > 0) {
+                textInput.disabled = true;
+                textSection.classList.add('disabled');
+                fileSection.classList.add('active');
+                statusText.innerHTML = "<strong>File Upload Active.</strong> Text input disabled.";
+            } else {
+                textInput.disabled = false;
+                fileInput.disabled = false;
+                textSection.classList.remove('active', 'disabled');
+                fileSection.classList.remove('active', 'disabled');
+                statusText.innerText = "Please select either Text OR File to proceed.";
+            }
+        }
+
+        textInput.addEventListener('input', updateStates);
+        fileInput.addEventListener('change', updateStates);
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-8">
+        <div class="card p-4 p-md-5 border-0 shadow-lg" style="border-radius: 24px;">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Generate AI Audiobook</h2>
+                <p class="text-muted">Create high-quality speech from text or files in seconds.</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" id="convertForm">
+                {% csrf_token %}
+                <div class="mb-5">
+                    <label class="form-label fw-bold h5 mb-3">1. Give it a Title</label>
+                    {{ form.title }}
+                    <div class="form-text">Choose a descriptive name for your audiobook.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold h5 mb-3">2. Choose Input Method</label>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 p-4 input-section" id="text-section" style="cursor: pointer;">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded-3 me-3">
+                                        <i class="bi bi-fonts text-primary fs-4"></i>
+                                    </div>
+                                    <h5 class="card-title mb-0">Manual Text</h5>
+                                </div>
+                                <p class="small text-muted mb-3">Type or paste your content directly.</p>
+                                {{ form.input_text }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 p-4 input-section" id="file-section" style="cursor: pointer;">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-success bg-opacity-10 p-2 rounded-3 me-3">
+                                        <i class="bi bi-file-earmark-arrow-up text-success fs-4"></i>
+                                    </div>
+                                    <h5 class="card-title mb-0">File Upload</h5>
+                                </div>
+                                <p class="small text-muted mb-3">Supports PDF, Word, and TXT files.</p>
+                                {{ form.text_file }}
+                                <div class="mt-2 small text-muted">Max file size: 5MB (Free) / 50MB (Pro)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info py-3 rounded-4 border-0 bg-opacity-10 text-primary mb-5" id="input-status">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill me-3 fs-4"></i>
+                        <small class="fw-medium">Please select either Text OR File to proceed.</small>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn btn-primary btn-lg py-3 shadow">
+                        <i class="bi bi-magic me-2"></i> Start Conversion
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-link text-muted">Cancel and Return</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

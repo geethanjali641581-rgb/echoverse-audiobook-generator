@@ -1,0 +1,61 @@
+{% extends 'audiobook/base.html' %}
+
+{% block title %}{{ audiobook.title }} - EchoVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-lg overflow-hidden" style="border-radius: 24px;">
+            <div
+                class="card-header bg-white p-4 d-flex flex-column flex-md-row justify-content-between align-items-center border-bottom-0">
+                <div class="text-center text-md-start mb-3 mb-md-0">
+                    <h3 class="fw-bold mb-1">{{ audiobook.title }}</h3>
+                    <p class="text-muted small mb-0">Generated on {{ audiobook.created_at|date:"F d, Y \a\t H:i" }}</p>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if audiobook.is_public %}
+                    <span
+                        class="badge bg-success-subtle text-success border border-success-subtle d-flex align-items-center">
+                        <i class="bi bi-globe2 me-1"></i> Publicly Shared
+                    </span>
+                    {% endif %}
+                    <a href="{% url 'download_audio' audiobook.pk %}" class="btn btn-outline-primary btn-sm rounded-3">
+                        <i class="bi bi-download me-1"></i> Download MP3
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-4 p-md-5 pt-0">
+                <div class="audio-player-container text-center mb-5 p-5 rounded-4 shadow-inner"
+                    style="background: linear-gradient(145deg, #f0f2f5 0%, #ffffff 100%); border: 1px solid #eef2f7;">
+                    <div class="mb-4">
+                        <div class="bg-primary bg-opacity-10 d-inline-block p-4 rounded-circle mb-3">
+                            <i class="bi bi-play-fill text-primary display-4"></i>
+                        </div>
+                        <h5 class="fw-bold">AI Voice Playback</h5>
+                    </div>
+                    <audio controls class="w-100 custom-audio">
+                        <source src="{{ audiobook.audio_file.url }}" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+
+                <div class="text-content mt-5">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-text-left text-primary fs-4 me-2"></i>
+                        <h5 class="fw-bold mb-0">Original Text Content</h5>
+                    </div>
+                    <div class="p-4 bg-white border border-light-subtle rounded-4 shadow-sm"
+                        style="max-height: 500px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; color: #4a4a4a;">
+                        {{ audiobook.input_text }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'dashboard' %}" class="btn btn-link text-decoration-none text-muted">
+                <i class="bi bi-arrow-left me-1"></i> Back to your Library
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
