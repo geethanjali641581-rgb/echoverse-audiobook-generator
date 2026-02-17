@@ -1,0 +1,6 @@
+django
+gTTS
+django-bootstrap5
+python-dotenv
+pdfplumber
+python-docx
